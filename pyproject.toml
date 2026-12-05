@@ -9,6 +9,7 @@ description = "Fit, diagnose and compare parameter-inference and optimisation me
 readme = "README.md"
 requires-python = ">=3.9"
 authors = [{ name = "Maryam Karimian" }]
+license = { text = "MIT" }
 dependencies = [
     "numpy", "scipy", "pandas", "matplotlib", "pyyaml", "joblib",
 ]

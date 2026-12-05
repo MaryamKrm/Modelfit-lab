@@ -86,3 +86,7 @@ running time, HPC use, and troubleshooting.
 | `hpc/` | SLURM job template |
 | `tests/` | `python -m pytest tests -q` |
 | `docs/` | user manual |
+
+## Licence
+
+Released under the [MIT License](LICENSE). Copyright (c) 2026 Maryam Karimian.
