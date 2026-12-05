@@ -1,0 +1,20 @@
+# Modelfit-lab — Python >= 3.9
+numpy
+scipy
+pandas
+matplotlib
+pyyaml
+joblib
+# optimisation methods
+cma                  # CMA-ES
+scikit-optimize      # Bayesian optimisation
+# simulation-based inference (installs torch)
+sbi>=0.22
+torch
+# DDM example model (graph-based version)
+networkx
+openpyxl             # reading the experiment Excel file
+tables               # HDF5 cache of the experiment summary
+# notebooks and tests
+jupyter
+pytest

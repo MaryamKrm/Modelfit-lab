@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "modelfit-lab"
+version = "1.0.0"
+description = "Fit, diagnose and compare parameter-inference and optimisation methods for stochastic simulation models (SBI, CMA-ES, DE, Nelder-Mead, Basin-Hopping, Bayesian optimisation, grid search)."
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{ name = "Maryam Karimian" }]
+dependencies = [
+    "numpy", "scipy", "pandas", "matplotlib", "pyyaml", "joblib",
+]
+
+[project.optional-dependencies]
+all = ["cma", "scikit-optimize", "sbi>=0.22", "torch"]
+ddm = ["networkx", "openpyxl", "tables"]
+dev = ["pytest", "jupyter", "nbclient", "nbformat"]
+
+[project.scripts]
+modelfit-lab = "modelfit_lab.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["modelfit_lab*"]

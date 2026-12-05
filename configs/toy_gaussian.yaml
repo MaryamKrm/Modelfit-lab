@@ -1,0 +1,43 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Toy Gaussian model — template config and fast smoke test (~ a few minutes)
+#   python -m modelfit_lab configs/toy_gaussian.yaml
+# Author : Maryam Karimian      Date : March 2026
+# ─────────────────────────────────────────────────────────────────────────────
+run_name:    toy_gaussian
+results_dir: results
+seed:        42
+n_jobs:      1
+
+model:
+  class: models.toy_gaussian.ToyGaussianModel
+  free_params:                      # name: {bounds: [lower, upper], true: value}
+    loc:   {bounds: [-2.0, 2.0], true: 0.5}
+    scale: {bounds: [0.2, 3.0],  true: 1.2}
+  fixed_params:
+    n_obs: 200
+
+observed:
+  source: synthetic                 # simulate the observed data with the true values
+
+objective:
+  loss: relative_mse
+
+methods:
+  grid_search:            {enabled: true, n_points: 25, n_repeats: 4}
+  sbi:                    {enabled: true, num_simulations: 3000, batch_size: 1000, n_samples: 20000}
+  cmaes:                  {enabled: true, maxiter: 60, n_repeats: 4}
+  differential_evolution: {enabled: true, maxiter: 40, popsize: 10, n_repeats: 2}
+  nelder_mead:            {enabled: true, maxiter: 200, n_starts: 3, n_repeats: 4}
+  basin_hopping:          {enabled: true, niter: 15, n_repeats: 4}
+  bayesian_optimisation:  {enabled: true, n_calls: 50, n_initial_points: 12, n_repeats: 4}
+
+diagnostics:
+  loss_profiles:        {enabled: true, n_points: 25, n_repeats: 6}
+  posterior_predictive: {enabled: true, n_pp: 300}
+  recovery:             {enabled: true}
+  sbc:                  {enabled: true, num_sbc_samples: 300, num_posterior_samples: 1000}
+  lc2st:                {enabled: true, num_cal: 1000, n_eval: 2000, num_trials_null: 100}
+  misspecification:     {enabled: true}
+
+comparison: {enabled: true, n_reeval: 30}
+report:     {enabled: true, embed_images: true}

@@ -1,0 +1,53 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Social-contagion DDM — 5D parameter recovery
+# (signal_amplitude, mu, gamma, gamma_beta, noise)
+#
+# Grid search is disabled: 5 parameters x 15 points = 759 375 grid points.
+# SBI needs more training simulations in 5D (30 000, as in SBI_5d_DDM.ipynb).
+# Author : Maryam Karimian      Date : March 2026
+# ─────────────────────────────────────────────────────────────────────────────
+run_name:    ddm_5d
+results_dir: results
+seed:        42
+n_jobs:      1
+
+model:
+  class: models.ddm.DDMModel
+  free_params:
+    signal_amplitude: {bounds: [0.05, 1.0],  true: 0.1}
+    mu:               {bounds: [0.05, 1.0],  true: 0.3}
+    gamma:            {bounds: [0.005, 0.1], true: 0.02}
+    gamma_beta:       {bounds: [0.005, 0.1], true: 0.01}
+    noise:            {bounds: [0.01, 0.1],  true: 0.05}
+  fixed_params:
+    reliability_ind: 0.6
+    ind_signal_rate: 0.3
+    participants:    10
+    trials:          20
+
+observed:
+  source: synthetic
+
+objective:
+  loss: relative_mse
+
+methods:
+  grid_search:            {enabled: false}
+  sbi:                    {enabled: true, num_simulations: 30000, batch_size: 1000,
+                           density_estimator: maf, n_samples: 20000}
+  cmaes:                  {enabled: true, sigma0: 0.3, maxiter: 300, n_repeats: 8}
+  differential_evolution: {enabled: true, maxiter: 200, popsize: 10, n_repeats: 1}
+  nelder_mead:            {enabled: true, maxiter: 600, n_starts: 3, n_repeats: 4}
+  basin_hopping:          {enabled: true, niter: 60, n_repeats: 4}
+  bayesian_optimisation:  {enabled: true, n_calls: 150, n_initial_points: 30, n_repeats: 4}
+
+diagnostics:
+  loss_profiles:        {enabled: true, n_points: 15, n_repeats: 6}
+  posterior_predictive: {enabled: true, n_pp: 300}
+  recovery:             {enabled: true}
+  sbc:                  {enabled: true, num_sbc_samples: 500, num_posterior_samples: 1000}
+  lc2st:                {enabled: true, num_cal: 2000, n_eval: 2000, num_trials_null: 100}
+  misspecification:     {enabled: true}
+
+comparison: {enabled: true, n_reeval: 20}
+report:     {enabled: true, embed_images: true}

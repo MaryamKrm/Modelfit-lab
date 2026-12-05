@@ -1,0 +1,57 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Social-contagion DDM — 2D parameter recovery (gamma_beta, mu)
+# Objectives: conformity + response time (14 summary statistics)
+#
+#   python -m modelfit_lab configs/ddm_2d.yaml --n-jobs 8
+#   python -m modelfit_lab configs/ddm_2d.yaml --quick     # smoke test only
+#
+# Budgets are those of the earlier DDM validation study, chosen
+# large enough for the stochastic DDM.  One DDM call simulates
+# participants x trials = 200 trials (~0.5-1 s), so the full run takes hours:
+# use n_jobs > 1 (or the HPC) for SBI.
+# Author : Maryam Karimian      Date : March 2026
+# ─────────────────────────────────────────────────────────────────────────────
+run_name:    ddm_2d
+results_dir: results
+seed:        42
+n_jobs:      1                      # parallel simulator processes; -1 = all cores
+
+model:
+  class: models.ddm.DDMModel
+  free_params:
+    gamma_beta: {bounds: [0.005, 0.1], true: 0.02}
+    mu:         {bounds: [0.1, 1.0],   true: 0.3}
+  fixed_params:
+    signal_amplitude: 0.1
+    gamma:            0.02
+    reliability_ind:  0.6
+    noise:            0.0
+    participants:     10
+    trials:           20
+
+observed:
+  source: synthetic
+
+objective:
+  loss: relative_mse
+
+methods:
+  grid_search:            {enabled: true, n_points: 15, n_repeats: 8}
+  sbi:                    {enabled: true, num_simulations: 10000, batch_size: 500,
+                           density_estimator: maf, n_samples: 20000}
+  cmaes:                  {enabled: true, sigma0: 0.3, maxiter: 300, n_repeats: 8}
+  differential_evolution: {enabled: true, maxiter: 300, popsize: 12, n_repeats: 1}
+  nelder_mead:            {enabled: true, maxiter: 300, n_starts: 3, n_repeats: 4}
+  basin_hopping:          {enabled: true, niter: 60, stepsize: 0.15, n_repeats: 4}
+  bayesian_optimisation:  {enabled: true, n_calls: 80, n_initial_points: 15, n_repeats: 4}
+
+diagnostics:
+  loss_profiles:        {enabled: true, n_points: 15, n_repeats: 6}
+  posterior_predictive: {enabled: true, n_pp: 300}
+  recovery:             {enabled: true}
+  sbc:                  {enabled: true, num_sbc_samples: 300, num_posterior_samples: 1000}
+  lc2st:                {enabled: true, num_cal: 1000, n_eval: 2000, num_trials_null: 100}
+  misspecification:     {enabled: true, n_shuffle: 1000, max_samples: 1000}
+
+comparison: {enabled: true, n_reeval: 20}
+report:     {enabled: true, embed_images: true}

@@ -1,0 +1,57 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Social-contagion DDM — fitting the REAL experimental data on the HPC
+# (replaces the former Contagion_SBI_HPC.py / DDM_CMA_ES.py / DDM_optimization.py
+#  entry points; see hpc/run_experiment.sh)
+#
+# The true parameters are unknown (no `true:` values): methods are compared on
+# goodness of fit and cost, and the misspecification check is NECESSARY.
+#
+# Edit the four paths below to your cluster folders.
+# Author : Maryam Karimian      Date : March 2026
+# ─────────────────────────────────────────────────────────────────────────────
+run_name:    ddm_experiment
+results_dir: /scratch/<user>/Modelfit-lab/results      # <- edit
+seed:        42
+n_jobs:      8                       # outer processes; keep n_jobs x inner_n_jobs <= CPU cores
+
+model:
+  class: models.ddm.experiment_model.DDMExperimentModel
+  free_params:
+    signal_amplitude: [0.1, 1.0]
+    gamma:            [0.005, 0.1]
+    gamma_beta:       [0.005, 0.1]
+    mu:               [0.1, 1.5]
+  fixed_params:
+    input_folder:     /home/<user>/InputFolder/ModelInput                         # <- edit
+    expdata_filepath: /home/<user>/InputFolder/Responses_Main1_GroupSize_2024-08-16.xlsx  # <- edit
+    expdata_summary:  /home/<user>/InputFolder/experiment_summary.h5              # <- edit
+    reliability_ind:  0.6
+    n_repeats_per_theta: 5
+    inner_n_jobs:     2
+
+observed:
+  source:   function
+  function: models.ddm.experiment_model.load_experiment_summary
+
+objective:
+  loss: relative_mse
+
+methods:
+  grid_search:            {enabled: false}
+  sbi:                    {enabled: true, num_simulations: 8000, batch_size: 500, n_samples: 20000}
+  cmaes:                  {enabled: true, sigma0: 0.2, maxiter: 300, n_repeats: 3}
+  differential_evolution: {enabled: true, maxiter: 100, popsize: 8, n_repeats: 2}
+  nelder_mead:            {enabled: true, maxiter: 500, n_starts: 2, n_repeats: 2}
+  basin_hopping:          {enabled: true, niter: 30, n_repeats: 2}
+  bayesian_optimisation:  {enabled: true, n_calls: 40, n_initial_points: 8, n_repeats: 2}
+
+diagnostics:
+  loss_profiles:        {enabled: true, n_points: 10, n_repeats: 3}
+  posterior_predictive: {enabled: true, n_pp: 200}
+  recovery:             {enabled: false}       # needs true parameters
+  sbc:                  {enabled: true, num_sbc_samples: 200, num_posterior_samples: 1000}
+  lc2st:                {enabled: true, num_cal: 800}
+  misspecification:     {enabled: true}        # NECESSARY for real data
+
+comparison: {enabled: true, n_reeval: 10}
+report:     {enabled: true, embed_images: true}
